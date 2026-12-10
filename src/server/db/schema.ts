@@ -6,6 +6,7 @@ import {
   uniqueIndex,
   varchar,
 } from 'drizzle-orm/mysql-core';
+import { PASSWORD_HASH_COLUMN_LENGTH } from '../security/password';
 
 export const users = mysqlTable('users', {
   id: varchar('id', { length: 36 }).primaryKey(),
@@ -13,7 +14,7 @@ export const users = mysqlTable('users', {
   username: varchar('username', { length: 32 }).notNull(),
   usernameNormalized: varchar('username_normalized', { length: 32 }).notNull(),
   phoneNumber: varchar('phone_number', { length: 24 }).notNull(),
-  passwordHash: varchar('password_hash', { length: 160 }).notNull(),
+  passwordHash: varchar('password_hash', { length: PASSWORD_HASH_COLUMN_LENGTH }).notNull(),
   createdAt: timestamp('created_at', { mode: 'date' }).defaultNow().notNull(),
   updatedAt: timestamp('updated_at', { mode: 'date' }).defaultNow().onUpdateNow().notNull(),
 }, (table) => [

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="160" viewBox="0 0 640 160" role="img" aria-labelledby="title desc">
+  <title id="title">Watt-Wise</title>
+  <desc id="desc">A teal ring and gold lightning bolt beside the Watt-Wise wordmark.</desc>
+  <rect x="8" y="8" width="144" height="144" rx="38" fill="#102a43"/>
+  <circle cx="80" cy="80" r="53" fill="none" stroke="#14b8a6" stroke-width="7"/>
+  <path d="M88 35 55 83h23l-8 42 37-54H83z" fill="#f2b84b" stroke="#fff" stroke-linejoin="round" stroke-width="2"/>
+  <text x="185" y="101" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="66" font-weight="760" letter-spacing="-2.7" fill="#102a43">Watt<tspan fill="#14b8a6">-Wise</tspan></text>
+</svg>

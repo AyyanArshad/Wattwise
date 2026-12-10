@@ -23,6 +23,7 @@ import { normalizeApplianceName } from '../shared/applianceList';
 import { db, pool } from './db/client';
 import { appliances, sessions, userSettings, users } from './db/schema';
 import { hashPassword, verifyPassword } from './security/password';
+import { safeErrorSummary } from './security/safeErrorSummary';
 import { SPA_FALLBACK_ROUTE } from './spaRoute';
 
 declare global {
@@ -41,6 +42,10 @@ const sessionDurationMs = 30 * 24 * 60 * 60 * 1000;
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 app.use(helmet({ contentSecurityPolicy: false }));
+app.use((_request, response, next) => {
+  response.locals.requestId = randomUUID();
+  next();
+});
 app.use(express.json({ limit: '32kb' }));
 
 function cookieAttributes(httpOnly: boolean): string {
@@ -453,8 +458,8 @@ if (process.env.NODE_ENV === 'production') {
 }
 
 const errorHandler: ErrorRequestHandler = (error, _request, response, _next) => {
-  const message = error instanceof Error ? error.message : 'Unknown server error.';
-  console.error('Request failed:', message);
+  const requestId = typeof response.locals.requestId === 'string' ? response.locals.requestId : 'unavailable';
+  console.error('Request failed:', JSON.stringify({ requestId, ...safeErrorSummary(error) }));
   if (response.headersSent) return;
   response.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'Something went wrong. Please try again.' } });
 };

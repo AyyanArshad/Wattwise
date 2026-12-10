@@ -4,6 +4,7 @@ import { promisify } from 'node:util';
 const scrypt = promisify(scryptCallback);
 const SALT_BYTES = 16;
 const KEY_BYTES = 64;
+export const PASSWORD_HASH_COLUMN_LENGTH = 255;
 
 export async function hashPassword(password: string): Promise<string> {
   const salt = randomBytes(SALT_BYTES);
