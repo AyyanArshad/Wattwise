@@ -23,6 +23,7 @@ import { normalizeApplianceName } from '../shared/applianceList';
 import { db, pool } from './db/client';
 import { appliances, sessions, userSettings, users } from './db/schema';
 import { hashPassword, verifyPassword } from './security/password';
+import { SPA_FALLBACK_ROUTE } from './spaRoute';
 
 declare global {
   namespace Express {
@@ -446,7 +447,7 @@ app.use('/api', (_request, response) => {
 
 if (process.env.NODE_ENV === 'production') {
   app.use(express.static('dist/client', { index: false }));
-  app.get('*', (_request, response, next) => {
+  app.get(SPA_FALLBACK_ROUTE, (_request, response, next) => {
     response.sendFile('index.html', { root: 'dist/client' }, (error) => error && next(error));
   });
 }

@@ -106,9 +106,11 @@ Status key: `[ ]` open, `[x]` complete only after implementation evidence exists
 - [ ] Verify end-to-end behavior for registration, login, dashboard, adding a 75 W fan at 8 hours/day for 30 days, setting an illustrative PKR 50/kWh rate and verifying 18 kWh/PKR 900, multiple appliances, search/sort, edit/delete, threshold status, reports/text export, settings update/sync, logout, login again, and persisted records.
 
 ### Verification evidence for this continuation
-- `pnpm test`: 16 tests passed across energy calculations, input validation, and appliance search/sorting.
+- `pnpm test`: 17 tests passed across energy calculations, input validation, appliance search/sorting, and the Express 5 SPA fallback route.
 - `pnpm typecheck` and `pnpm build`: passed; route-level lazy loading reduced the initial bundle from about 941 kB to about 338 kB (gzip about 111 kB). The isolated chart chunk is about 398 kB.
 - `pnpm db:migrate`: completed successfully against the configured managed MySQL database. A separate read-only `SELECT 1` probe timed out once; a later live invalid-session API lookup completed and returned the expected 401, confirming that request reached the session store.
 - Preview HTTP checks: home page and `/manus-routes.json` returned 200; API health and CSRF bootstrap returned 200; missing CSRF header returned 403; a valid CSRF header reached validation and returned 400 for the intentionally empty registration body. No account or appliance rows were created.
 - Full registration/CRUD/settings/report journey and cross-user isolation remain unverified. Writes during development affect the shared managed database, so no test account or fixture rows were inserted. Visual/mobile browser inspection was not performed.
-- A production Dockerfile and `/api/health` deployment contract are configured. No Docker engine is installed here, so the image build and production-container startup path were not executed; publication was not requested or attempted.
+- Specified failed deployment version `ffe2a4a089b59714f5df549107360da949d00b83` exactly matched the bound working-tree `HEAD`. Its production-only `app.get('*', ...)` used an unnamed wildcard rejected by Express 5 during module load, before the process could listen. Replaced it with the named `/{*path}` pattern, which also matches `/`.
+- Production-mode smoke test started the server on an isolated port and verified `/api/health`, `/`, and `/reports` all returned 200; root and nested paths served the same SPA document.
+- A production Dockerfile and `/api/health` deployment contract are configured. No Docker engine is installed here, so image construction itself remains untested. Broader application journeys above remain unverified.
