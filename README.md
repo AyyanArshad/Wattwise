@@ -36,7 +36,7 @@ pnpm db:migrate
 pnpm dev
 ```
 
-The development command runs the Express API at `127.0.0.1:3001` and Vite at port `3000`; Vite proxies `/api` requests to Express. In the managed Preview, the platform should run the declared `pnpm dev` command on the configured Preview port. The database migration command is finite and should be run once when schema changes are introduced, not destructively on every application restart.
+The development command runs the Express API at `127.0.0.1:3001` and Vite at port `3000`; Vite proxies `/api` requests to Express. In a production container, Express honors the platform-provided `PORT` (default 3000). In the managed Preview, the platform should run the declared `pnpm dev` command on the configured Preview port. The database migration command is finite and should be run once when schema changes are introduced, not destructively on every application restart.
 
 For a standalone production-style build:
 
