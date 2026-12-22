@@ -46,6 +46,10 @@ app.use((_request, response, next) => {
   response.locals.requestId = randomUUID();
   next();
 });
+app.use('/api', (_request, response, next) => {
+  response.setHeader('Cache-Control', 'no-store');
+  next();
+});
 app.use(express.json({ limit: '32kb' }));
 
 function cookieAttributes(httpOnly: boolean): string {
@@ -437,13 +441,6 @@ app.get('/api/reports/appliance-consumption', requireUser, async (request, respo
   const userId = getUserId(request);
   const [records, settings] = await Promise.all([loadAppliances(userId), loadSettings(userId)]);
   return response.json({ data: records.map((record) => normalizedAppliance(record, settings?.ratePerKwh ?? null)) });
-});
-
-app.post('/api/sync', requireUser, async (request, response) => {
-  const userId = getUserId(request);
-  await db.select({ id: users.id }).from(users).where(eq(users.id, userId)).limit(1);
-  await Promise.all([loadSettings(userId), loadAppliances(userId)]);
-  return response.json({ data: { status: 'synced', syncedAt: new Date().toISOString() } });
 });
 
 app.use('/api', (_request, response) => {

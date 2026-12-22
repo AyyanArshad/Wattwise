@@ -53,6 +53,10 @@ Registration is username/password-based because the requirements explicitly ask 
 
 Create the first account on the `/register` page. This project does not use seeded production credentials and does not simulate successful login.
 
+## Refreshing saved data
+
+The database is the source of truth. Opening or refreshing a page automatically requests its latest saved data from the server; the Dashboard and Settings pages do not have a separate **Sync Now** action. Authenticated API responses are marked `Cache-Control: no-store` so a browser refresh does not reuse cached household data. Saving a setting or appliance remains an explicit server-confirmed write.
+
 ## Estimation rules
 
 - Daily kWh = watts × hours per day ÷ 1,000.

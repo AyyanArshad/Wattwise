@@ -78,7 +78,7 @@ Status key: `[ ]` open, `[x]` complete only after implementation evidence exists
 
 - [ ] Provide working quick actions for Add Appliance, View Appliances, View Reports, and Configure Threshold.
 
-- [ ] Show Synced, Syncing, or Could not sync, and last successful sync time; display Synced only after an API success. On failure preserve last available saved data and explain it may be outdated.
+- [ ] Show a loading state while the dashboard fetches, then show Synced and the last successful refresh time only after the API read succeeds. Browser refresh loads current user-scoped server data without relying on a cached response. On failure, preserve any already-loaded summary and show an honest error; there is no manual Sync Now action.
 
 - [ ] Empty state says `No appliances yet.` and `Start tracking your electricity consumption by adding your first appliance.`, has a prominent Add Appliance button, and shows zero consumption/count without fake records.
 
@@ -128,7 +128,7 @@ Status key: `[ ]` open, `[x]` complete only after implementation evidence exists
 
 - [ ] Persist settings in MySQL; success appears only after confirmed persistence; if rate is unset, estimated cost remains `--` rather than invented.
 
-- [ ] Show API connection state, last successful sync time, and truthful sync feedback. Sync Now retrieves current backend records, refreshes UI after success, and reports errors without pretending synchronization occurred.
+- [ ] Show API connection state, last successful server response time, and truthful status. Do not show a manual Sync Now control; opening or refreshing the website fetches current saved data automatically, and errors must not be presented as a successful sync.
 
 - [ ] Provide `GET /api/settings`, `PUT /api/settings`, `GET /api/dashboard/summary`, `GET /api/reports/summary`, and `GET /api/reports/appliance-consumption`, all authenticated and user-scoped.
 
@@ -144,7 +144,7 @@ Status key: `[ ]` open, `[x]` complete only after implementation evidence exists
 
 - [ ] For important operations provide loading indicators, disabled submit buttons, empty/error states, confirmation dialogs, retry options where appropriate, and success notifications only after server confirmation; prevent duplicate submissions.
 
-- [ ] Show `Unable to connect to the server.`, `Could not synchronize. Showing last saved data.`, or `Please try again.` where they accurately describe the failure.
+- [ ] Show accurate server errors such as `Unable to connect to the server.` or `Please try again.` where appropriate; do not imply a refresh or save succeeded when the request failed.
 
 ## 11. Responsive design, accessibility, and navigation
 
@@ -184,9 +184,11 @@ Status key: `[ ]` open, `[x]` complete only after implementation evidence exists
 
 ### Verification evidence for this continuation
 
-- `pnpm test`: 19 tests passed across energy calculations, input validation, appliance search/sorting, Express 5 SPA fallback, password-hash storage length, and safe error summaries.
+- `pnpm test`: 20 tests passed across energy calculations, input validation, appliance search/sorting, Express 5 SPA fallback, password-hash storage length, safe error summaries, and the API refresh/no-store regression test. That test uses a dummy local `DATABASE_URL` and makes no database connection or write.
 
-- `pnpm typecheck` and `pnpm build`: passed; route-level lazy loading reduced the initial bundle from about 941 kB to about 338 kB (gzip about 111 kB). The isolated chart chunk is about 398 kB.
+- Latest `pnpm typecheck` and `pnpm build`: passed; route-level lazy loading reduced the initial bundle from about 941 kB to about 338 kB (gzip about 111 kB). The isolated chart chunk is about 398 kB.
+
+- `git diff --check`: passed. The downloadable source archive was integrity-checked and excludes `.env`, `.git`, `node_modules`, and build output.
 
 - `pnpm db:migrate`: completed successfully against the configured managed MySQL database. A separate read-only `SELECT 1` probe timed out once; a later live invalid-session API lookup completed and returned the expected 401, confirming that request reached the session store.
 

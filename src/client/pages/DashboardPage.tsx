@@ -2,9 +2,8 @@ import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Activity, AlertTriangle, ArrowRight, Bolt, CircleGauge, Info, Plus, RefreshCw, Settings, ChartNoAxesCombined, HousePlug } from 'lucide-react';
-import { apiGet, apiMutation } from '../services/api';
+import { apiGet } from '../services/api';
 import { useAuth } from '../context/AuthContext';
-import { useToast } from '../context/ToastContext';
 import type { DashboardSummary } from '../types';
 import { formatCurrency, formatKwh } from '../../shared/energy';
 
@@ -13,31 +12,25 @@ const chartColors = ['#2563eb', '#14b8a6', '#7c9eee', '#4eb8a8', '#8b9aad', '#59
 export function DashboardPage() {
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [loading, setLoading] = useState(true);
-  const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState('');
   const [lastSync, setLastSync] = useState<string | null>(null);
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { showToast } = useToast();
 
-  const refresh = useCallback(async (showMessage = false) => {
-    setSyncing(true);
+  const refresh = useCallback(async () => {
+    setLoading(true);
     setSyncError('');
     try {
-      const result = await apiMutation<{ status: string; syncedAt: string }>('post', '/sync');
       const latest = await apiGet<DashboardSummary>('/dashboard/summary');
       setSummary(latest);
-      setLastSync(result.syncedAt);
-      if (showMessage) showToast('Household estimates synchronized with the server.');
+      setLastSync(new Date().toISOString());
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Could not synchronize. Showing last saved data.';
-      setSyncError(message === 'Unable to connect to the server.' ? 'Could not synchronize. Showing last saved data.' : message);
-      if (showMessage) showToast('Could not synchronize. Showing last saved data.', 'error');
+      const message = error instanceof Error ? error.message : 'Could not load the latest dashboard data.';
+      setSyncError(message);
     } finally {
-      setSyncing(false);
       setLoading(false);
     }
-  }, [showToast]);
+  }, []);
 
   useEffect(() => { void refresh(); }, [refresh]);
 
@@ -48,15 +41,15 @@ export function DashboardPage() {
     '--ring-color': summary?.threshold.status === 'limit-reached' ? '#e3a23b' : '#14b8a6',
   } as CSSProperties;
 
-  if (loading) return <div className="screen-loader"><span className="spinner" />Loading your household estimate…</div>;
+  if (loading) return <div className="screen-loader"><span className="spinner" />Loading the latest household data…</div>;
   if (!summary && syncError) return <div className="card empty-state"><div className="empty-icon"><Activity size={23} /></div><h2>Unable to reach Watt-Wise</h2><p>{syncError}</p><button className="button button-primary" onClick={() => void refresh()}><RefreshCw size={15} />Try again</button></div>;
   if (!summary) return <div className="card empty-state"><h2>Household estimate unavailable</h2><button className="button button-primary" onClick={() => void refresh()}>Try again</button></div>;
 
   return <>
-    <div className="page-heading"><div><h2>Welcome back{user?.fullName ? `, ${user.fullName.split(' ')[0]}` : ''}!</h2><p>Here's an overview of your household energy consumption.</p></div><div className="heading-actions"><button className="button button-secondary" onClick={() => void refresh(true)} disabled={syncing}><RefreshCw size={15} className={syncing ? 'spin-icon' : ''} />{syncing ? 'Syncing…' : 'Sync now'}</button></div></div>
+    <div className="page-heading"><div><h2>Welcome back{user?.fullName ? `, ${user.fullName.split(' ')[0]}` : ''}!</h2><p>Here's an overview of your household energy consumption.</p></div></div>
     <div className="assumption-strip"><div className="assumption-item"><strong>Estimate period</strong><span>{summary.referenceDays}-day reference</span></div><span className="assumption-separator">|</span><div className="assumption-item"><strong>Rate</strong><span>{summary.ratePerKwh == null ? 'Not set' : `${summary.currencyLabel} ${summary.ratePerKwh}/kWh`}</span></div><span className="assumption-separator">|</span><div className="assumption-item"><strong>Currency</strong><span>{summary.currencyLabel}</span></div><span className="assumption-separator">|</span><div className="assumption-item"><span>{summary.estimateDisclaimer}</span></div></div>
     {syncError && <div className="sync-banner sync-error" role="status"><AlertTriangle size={15} />{syncError} Saved values remain visible and may be outdated.</div>}
-    {!syncError && <div className="sync-banner sync-ok" role="status"><span className="status-dot" />{syncing ? 'Syncing with the server…' : 'Synced'}{lastSync && !syncing && <span> · Last successful sync {new Date(lastSync).toLocaleString()}</span>}</div>}
+    {!syncError && <div className="sync-banner sync-ok" role="status"><span className="status-dot" />Synced{lastSync && <span> · Last refreshed from the server {new Date(lastSync).toLocaleString()}</span>}</div>}
 
     <section className="metric-grid" aria-label="Household summary">
       <article className="card metric-card"><div className="metric-card-head"><span className="metric-label">Total Energy Consumption</span><span className="metric-icon"><Bolt size={17} /></span></div><div className="metric-value">{formatKwh(summary.referenceEstimatedKwh)}<span className="metric-unit">kWh</span></div><div className="metric-foot">Estimated over {summary.referenceDays} days</div></article>
