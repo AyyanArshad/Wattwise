@@ -69,6 +69,8 @@ The database is the source of truth. Opening or refreshing a page automatically 
 
 Run `pnpm typecheck`, `pnpm test`, and `pnpm build`. Tests and checks should be reported only after those commands have actually run. Managed database migration and registration/CRUD integration behavior require an available `DATABASE_URL`; the app will fail closed with a clear server error if the database is unavailable.
 
+`src/server/app.db.test.ts` is skipped unless `TEST_DATABASE_URL` is set. When enabled, it creates test users and appliance rows and does not automatically clean them up. Use only a separate, disposable, already-migrated MySQL test database; never point `TEST_DATABASE_URL` at the published application's database or other production data.
+
 ## Scope exclusions
 
 No trained ML forecasting, OCR bill scanning, outage feed, smart-meter or IoT integration, appliance control, official Pakistani tariff/tax/slab computation, or solar control is implemented.

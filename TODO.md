@@ -46,9 +46,9 @@ Status key: `[ ]` open, `[x]` complete only after implementation evidence exists
 
 - [ ] Provide appliance fields: name, power rating in watts, hours per day, and days in period, with helpful placeholders/descriptions.
 
-- [ ] Reject empty names; power must be greater than zero; hours must be 0–24 inclusive and decimal hours must work; days must be a positive whole number.
+- [ ] Reject empty names; power must be 0.001–100,000 W; hours must be 0–24 inclusive and decimal hours must work; days must be a positive whole number from 1–366.
 
-- [ ] Reject duplicate appliance names case-insensitively within the same household and show `An appliance with this name already exists.`; show specific field errors including `Enter an appliance name.`, `Enter power in watts greater than 0.`, `Hours must be from 0 to 24.`, and `Enter a whole number of days, 1 or more.`
+- [ ] Reject duplicate appliance names case-insensitively within the same household and show `An appliance with this name already exists.`; show specific field errors including `Enter an appliance name.`, `Enter at least 0.001 watts.`, the 100,000 W upper-bound error, `Hours must be from 0 to 24.`, and the 1–366 whole-day errors.
 
 - [ ] Preview daily energy, period energy, estimated cost, and configured rate as valid inputs change; show placeholders for incomplete/invalid inputs.
 
@@ -110,7 +110,7 @@ Status key: `[ ]` open, `[x]` complete only after implementation evidence exists
 
 ## 8. Threshold management
 
-- [ ] Provide a separate Threshold page to set, save, and clear a daily kWh threshold; accept zero or positive decimal values, reject negative and non-numeric values, and treat blank as disabled.
+- [ ] Provide a separate Threshold page to set, save, and clear a daily kWh threshold; accept decimals from 0 through 10,000 kWh, reject negative, non-numeric, and larger values, and treat blank as disabled.
 
 - [ ] Show read-only weekly threshold = daily threshold × 7 and monthly estimate = daily threshold × 30; clearly label the monthly calculation as an estimate based on 30 days.
 
@@ -122,7 +122,7 @@ Status key: `[ ]` open, `[x]` complete only after implementation evidence exists
 
 ## 9. Settings and synchronization
 
-- [ ] Provide a Settings page with electricity rate/kWh (required when saving settings, numeric, zero or greater, decimals supported) and editable currency label of 1–5 letters; default currency label is `PKR`.
+- [ ] Provide a Settings page with electricity rate/kWh (required when saving settings, numeric, 0–10,000 inclusive, decimals supported) and editable currency label of 1–5 letters; default currency label is `PKR`.
 
 - [ ] Explain currency is a display label only and is not an official tariff or currency conversion; changing the rate recalculates all derived costs.
 

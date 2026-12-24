@@ -10,6 +10,7 @@ import {
   loginSchema,
   registerSchema,
   settingsSchema,
+  thresholdSchema,
 } from '../shared/validation';
 import {
   calculateAppliance,
@@ -237,8 +238,7 @@ app.post('/api/auth/register', authLimiter, async (request, response) => {
     setCookie(response, sessionCookieName, sessionToken, Math.floor(sessionDurationMs / 1000), true);
     return response.status(201).json({ data: { user: { id: userId, fullName: input.fullName, username: input.username, phoneNumber: input.phoneNumber } } });
   } catch (error) {
-    const candidate = error as { code?: string; errno?: number };
-    if (candidate.code === 'ER_DUP_ENTRY' || candidate.errno === 1062) {
+    if (safeErrorSummary(error).errno === 1062) {
       return response.status(409).json({ error: { code: 'USERNAME_EXISTS', message: 'That username is already in use. Choose another.' } });
     }
     throw error;
@@ -305,8 +305,7 @@ app.post('/api/appliances', requireUser, async (request, response) => {
       daysInPeriod: String(input.daysInPeriod),
     });
   } catch (error) {
-    const candidate = error as { code?: string; errno?: number };
-    if (candidate.code === 'ER_DUP_ENTRY' || candidate.errno === 1062) {
+    if (safeErrorSummary(error).errno === 1062) {
       return response.status(409).json({ error: { code: 'DUPLICATE_APPLIANCE', message: 'An appliance with this name already exists.' } });
     }
     throw error;
@@ -370,7 +369,7 @@ app.put('/api/settings', requireUser, async (request, response) => {
 });
 
 app.put('/api/threshold', requireUser, async (request, response) => {
-  const candidate = z.object({ dailyThresholdKwh: z.coerce.number().finite().nonnegative('Threshold must be zero or greater.') }).safeParse(request.body);
+  const candidate = thresholdSchema.safeParse(request.body);
   if (!candidate.success) return validationError(response, candidate.error);
   const userId = getUserId(request);
   await db.update(userSettings).set({ dailyThresholdKwh: candidate.data.dailyThresholdKwh.toFixed(4) }).where(eq(userSettings.userId, userId));

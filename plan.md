@@ -34,7 +34,7 @@ Appliance records retain their own `daysInPeriod`, so list/report rows show each
 - Appliance add/edit/delete with server persistence, per-household case-insensitive duplicate checks, inline live preview, search, stable kWh sorting, loading/errors, and delete confirmation.
 - Reports with assumptions, appliance breakdown, totals, consumption bar/donut charts, threshold comparison, honest empty state, and downloadable plain-text summary generated from current API data.
 - Daily threshold setting/clearing, weekly and 30-day derived values, zero-safe status/progress display, and consistent 30-day comparison.
-- Settings for nullable electricity rate and 1–5 letter currency label, immediate derived-cost refresh, explicit sync-now request, and confirmed logout.
+- Settings for a configured electricity rate and 1–5 letter currency label, immediate derived-cost refresh after server confirmation, automatic read on page load/refresh, and confirmed logout.
 - Responsive desktop/mobile navigation, keyboard-accessible forms and dialogs, readable status text not reliant on color, accessible chart labels, and route metadata.
 
 ## Interface design

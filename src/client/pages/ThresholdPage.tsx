@@ -3,6 +3,7 @@ import { CircleGauge, Info, Save, Trash2 } from 'lucide-react';
 import { apiGet, apiMutation } from '../services/api';
 import type { DashboardSummary, Settings } from '../types';
 import { formatKwh } from '../../shared/energy';
+import { MAX_THRESHOLD_KWH } from '../../shared/validation';
 import { useToast } from '../context/ToastContext';
 
 export function ThresholdPage() {
@@ -27,12 +28,12 @@ export function ThresholdPage() {
   useEffect(() => { void load(); }, [load]);
 
   const parsed = value.trim() === '' ? null : Number(value);
-  const invalid = value.trim() !== '' && (!Number.isFinite(parsed) || parsed! < 0);
+  const invalid = value.trim() !== '' && (!Number.isFinite(parsed) || parsed! < 0 || parsed! > MAX_THRESHOLD_KWH);
   const weekly = parsed === null || invalid ? null : parsed * 7;
   const monthly = parsed === null || invalid ? null : parsed * 30;
 
   async function save() {
-    if (invalid) { setError('Enter a valid daily threshold of zero or greater.'); return; }
+    if (invalid) { setError(`Enter a daily threshold from 0 to ${MAX_THRESHOLD_KWH}.`); return; }
     setSaving(true);
     setError('');
     try {
@@ -69,7 +70,7 @@ export function ThresholdPage() {
     {error && <div className="form-error" role="alert" style={{ marginBottom: 15 }}>{error}</div>}
     <div className="form-layout">
       <section className="card form-card"><h3>Daily threshold</h3><p className="form-intro">The threshold is a planning reference only. It does not control appliances or use meter data.</p>
-        <div className="field"><label htmlFor="daily-threshold">Daily energy threshold (kWh)</label><input id="daily-threshold" type="number" min="0" step="any" inputMode="decimal" placeholder="e.g. 8.5" value={value} aria-invalid={invalid} onChange={(event) => setValue(event.target.value)} /><span className="field-hint">Enter zero or a positive decimal. Leave blank to disable the threshold.</span>{invalid && <span className="field-error">Threshold must be zero or greater.</span>}</div>
+        <div className="field"><label htmlFor="daily-threshold">Daily energy threshold (kWh)</label><input id="daily-threshold" type="number" min="0" step="any" inputMode="decimal" placeholder="e.g. 8.5" value={value} aria-invalid={invalid} onChange={(event) => setValue(event.target.value)} /><span className="field-hint">Enter zero or a positive decimal. Leave blank to disable the threshold.</span>{invalid && <span className="field-error">Threshold must be from 0 to {MAX_THRESHOLD_KWH}.</span>}</div>
         <div className="threshold-summary-grid"><div className="card threshold-summary-card"><span>Weekly threshold</span><strong>{weekly == null ? '—' : `${formatKwh(weekly)} kWh`}</strong></div><div className="card threshold-summary-card"><span>Monthly estimate (30 days)</span><strong>{monthly == null ? '—' : `${formatKwh(monthly)} kWh`}</strong></div></div>
         <div className="form-actions"><button className="button button-secondary" disabled={saving || !settings?.dailyThresholdKwh} onClick={() => void clear()}><Trash2 size={14} />Clear Threshold</button><button className="button button-primary" disabled={saving || invalid} onClick={() => void save()}><Save size={14} />{saving ? 'Saving…' : 'Save Threshold'}</button></div>
       </section>

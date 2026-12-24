@@ -1,5 +1,21 @@
 import { z } from 'zod';
 
+export const MIN_POWER_WATTS = 0.001;
+export const MAX_POWER_WATTS = 100_000;
+export const MAX_DAYS_IN_PERIOD = 366;
+export const MAX_RATE_PER_KWH = 10_000;
+export const MAX_THRESHOLD_KWH = 10_000;
+
+// Accepts numbers and numeric text only. Blank, null and true are rejected, not turned into 0 or 1.
+function requiredNumber(rules: (schema: z.ZodNumber) => z.ZodNumber) {
+  const schema = z.number({ required_error: 'Enter a number.', invalid_type_error: 'Enter a number.' }).finite('Enter a number.');
+  return z.preprocess((value) => {
+    if (typeof value === 'number') return value;
+    if (typeof value === 'string' && value.trim() !== '') return Number(value);
+    return undefined;
+  }, rules(schema));
+}
+
 export const usernameSchema = z
   .string()
   .trim()
@@ -26,18 +42,27 @@ export const loginSchema = z.object({
 
 export const applianceSchema = z.object({
   name: z.string().trim().min(1, 'Enter an appliance name.').max(80, 'Appliance name must be 80 characters or fewer.'),
-  powerWatts: z.coerce.number().finite().positive('Enter power in watts greater than 0.'),
-  hoursPerDay: z.coerce.number().finite().min(0, 'Hours must be from 0 to 24.').max(24, 'Hours must be from 0 to 24.'),
-  daysInPeriod: z.coerce.number().int('Enter a whole number of days, 1 or more.').positive('Enter a whole number of days, 1 or more.'),
+  powerWatts: requiredNumber((n) => n
+    .min(MIN_POWER_WATTS, `Enter at least ${MIN_POWER_WATTS} watts.`)
+    .max(MAX_POWER_WATTS, `Power cannot exceed ${MAX_POWER_WATTS} watts.`)),
+  hoursPerDay: requiredNumber((n) => n.min(0, 'Hours must be from 0 to 24.').max(24, 'Hours must be from 0 to 24.')),
+  daysInPeriod: requiredNumber((n) => n
+    .int('Enter a whole number of days, 1 or more.')
+    .positive('Enter a whole number of days, 1 or more.')
+    .max(MAX_DAYS_IN_PERIOD, `Days cannot exceed ${MAX_DAYS_IN_PERIOD}.`)),
 });
 
 export const settingsSchema = z.object({
-  ratePerKwh: z.preprocess((value) => value === '' || value === null ? undefined : value, z.coerce.number().finite('Please enter a valid rate.').nonnegative('Rate must be zero or greater.')),
+  ratePerKwh: requiredNumber((n) => n
+    .nonnegative('Rate must be zero or greater.')
+    .max(MAX_RATE_PER_KWH, `Rate cannot exceed ${MAX_RATE_PER_KWH}.`)),
   currencyLabel: z.string().trim().regex(/^[A-Za-z]{1,5}$/, 'Currency label must contain 1–5 letters.'),
 });
 
 export const thresholdSchema = z.object({
-  dailyThresholdKwh: z.union([z.literal(''), z.coerce.number().finite().nonnegative('Threshold must be zero or greater.')]),
+  dailyThresholdKwh: requiredNumber((n) => n
+    .nonnegative('Threshold must be zero or greater.')
+    .max(MAX_THRESHOLD_KWH, `Threshold cannot exceed ${MAX_THRESHOLD_KWH} kWh.`)),
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;
